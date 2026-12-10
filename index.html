@@ -9,6 +9,250 @@
 @media(max-width:800px){.hero{grid-template-columns:1fr;padding:35px 0}.grid{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.nav{gap:10px}.nav button:not(.primary){display:none}.dashboard-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.topbar{padding:0 4%;height:64px}.brand{font-size:18px}.nav .primary{padding:9px 12px}.container{padding:25px 16px}.grid,.domain-grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.hero h1{font-size:42px}.preview{padding:10px;min-height:300px}.result-hero{grid-template-columns:1fr;text-align:center}.topic-row{grid-template-columns:95px 1fr 40px}.pagehead{align-items:flex-start;flex-direction:column}.panel{padding:17px}.question{font-size:18px}}
 </style>
+<style>
+:root {
+  --navy: #25343a;
+  --blue: #426d78;
+  --purple: #426d78;
+  --ink: #263238;
+  --muted: #657276;
+  --bg: #f4f5f2;
+  --line: #dce2df;
+  --white: #fff;
+  --green: #397454;
+  --red: #b34f4d;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+}
+
+.topbar {
+  height: 66px;
+  box-shadow: none;
+}
+
+.logo {
+  border-radius: 8px;
+  background: var(--navy);
+  font-size: 0;
+  color: transparent;
+}
+
+.logo::after {
+  content: "L";
+  font: 700 23px Georgia, "Times New Roman", serif;
+  color: #fff;
+}
+
+.brand {
+  color: var(--navy);
+}
+
+.btn {
+  border-radius: 7px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.primary {
+  background: var(--blue);
+  box-shadow: none;
+}
+
+.primary:hover {
+  background: #355b65;
+  box-shadow: none;
+  transform: none;
+}
+
+.secondary {
+  background: #e8efed;
+  color: #355b65;
+}
+
+.secondary:hover {
+  background: #dce8e5;
+}
+
+.ghost {
+  border-color: #cbd5d1;
+}
+
+.eyebrow {
+  border-radius: 5px;
+  background: #e9efed;
+  color: #355b65;
+  letter-spacing: 0.3px;
+}
+
+.hero h1,
+.pagehead h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  letter-spacing: -0.7px;
+}
+
+.pagehead > button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.gradient {
+  background: none;
+  color: var(--blue);
+}
+
+.preview {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #eaede9;
+}
+
+.mock {
+  border-color: var(--line);
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.preview-steps {
+  margin-top: 12px;
+}
+
+.preview-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.preview-step .stepnum {
+  flex: 0 0 32px;
+}
+
+.preview-step p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pill,
+.tag,
+.topic-tag {
+  border-radius: 5px;
+}
+
+.stat,
+.feature-icon,
+.letter {
+  border-radius: 7px;
+  background: #f0f2ef;
+}
+
+.feature-icon {
+  filter: grayscale(1);
+}
+
+.bars i,
+.mockline:after {
+  background: var(--blue);
+}
+
+.stepnum {
+  border-radius: 6px;
+  background: #e8efed;
+  color: #355b65;
+}
+
+.card,
+.panel {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.domain-card:hover,
+.plan-item:hover {
+  border-color: #cbd5d1;
+}
+
+.progress {
+  border-radius: 4px;
+  background: #e8ece9;
+}
+
+.progress span {
+  border-radius: 4px;
+  background: var(--blue);
+}
+
+.topic-tag {
+  background: #e8efed;
+  color: #355b65;
+}
+
+.option {
+  border-radius: 7px;
+}
+
+.option:hover {
+  border-color: #8ba3a5;
+  background: #f7f9f7;
+}
+
+.option.selected {
+  border-color: var(--blue);
+  background: #edf3f1;
+}
+
+.scorecircle {
+  background: conic-gradient(var(--blue) var(--score), #e5e9e6 0);
+}
+
+.field input,
+.field select {
+  border-radius: 6px;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px #426d7820;
+}
+
+.notice {
+  border-left: 3px solid #b58b45;
+  border-radius: 6px;
+  background: #f5f1e7;
+  color: #695b3d;
+}
+
+.success {
+  border-left-color: var(--green);
+  background: #edf4ef;
+  color: #315d43;
+}
+
+.footer {
+  background: #25343a;
+  color: #e0e6e3;
+}
+
+.toast {
+  border-radius: 7px;
+  box-shadow: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -31,7 +275,7 @@
 </div>
 <script>
 const domains={
-"C Programming":{icon:"💻",desc:"Build a strong foundation in procedural programming and memory concepts.",topics:["Variables and Data Types","Operators","Conditional Statements","Loops","Arrays","Strings","Pointers","Functions","Structures and Unions","File Handling","Dynamic Memory Allocation"],questions:[
+"C Programming":{icon:"💻",desc:"Build a strong foundation in procedural programming and memory concepts.",topics:["Variables and Data Types","Operators","Conditional Statements","Loops","Arrays","Strings","Pointers","Functions","Structures and Unions","Dynamic Memory Allocation"],questions:[
 ["Variables and Data Types","Which format specifier is commonly used to print an integer in C?",["%c","%d","%f","%s"],1],
 ["Operators","What is the value of 7 % 3 in C?",["1","2","3","0"],0],
 ["Conditional Statements","Which statement selects one of several execution paths?",["for","break","switch","continue"],2],
@@ -64,7 +308,7 @@ const domains={
 ["Props and State","Props are primarily used to:",["Pass data to components","Style a database","Start a server","Compile CSS"],0],
 ["API Integration","Which HTTP method is commonly used to retrieve data?",["POST","DELETE","GET","PATCH"],2],
 ["Frontend Development","What does frontend development primarily build?",["User-facing interface","Database engine","Operating system","Network cable"],0]]},
-"Data Structures and Algorithms":{icon:"🧩",desc:"Understand data organization, algorithmic thinking and problem-solving techniques.",topics:["Arrays","Linked Lists","Stacks","Queues","Searching Algorithms","Sorting Algorithms","Recursion","Trees","Binary Search Trees","Graphs","Time and Space Complexity"],questions:[
+"Data Structures and Algorithms":{icon:"🧩",desc:"Understand data organization, algorithmic thinking and problem-solving techniques.",topics:["Arrays","Linked Lists","Stacks","Queues","Searching Algorithms","Sorting Algorithms","Recursion","Trees","Binary Search Trees","Time and Space Complexity"],questions:[
 ["Arrays","Array elements are typically stored in:",["Random disk sectors","Contiguous memory locations","A linked chain only","CPU registers only"],1],
 ["Linked Lists","A singly linked list node usually stores:",["Data and next pointer","Only an index","Two stacks","A hash function"],0],
 ["Stacks","Which principle does a stack follow?",["FIFO","LIFO","Random order","Priority order"],1],
@@ -102,4 +346,8 @@ function toast(msg){let t=document.createElement("div");t.className="toast";t.te
 $("domainGrid").innerHTML=Object.entries(domains).map(([name,d])=>`<div class="card domain-card"><div class="feature-icon">${d.icon}</div><div><h3>${name}</h3><p>${d.desc}</p><div class="meta">${d.topics.length} topics · 10 questions</div><button class="btn primary" onclick="startAssessment('${name}')">Start assessment →</button></div></div>`).join("");
 try{let saved=JSON.parse(localStorage.getItem("lm_current")||"null");if(saved){user=saved;showPage("dashboard")}else showPage("home")}catch(e){showPage("home")}
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="mastery-model.js"></script>
+<script src="ai-learning.js"></script>
+<script src="notes-quiz.js"></script>
 </body></html>

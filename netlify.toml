@@ -1,0 +1,7 @@
+[build]
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/generate-quiz"
+  to = "/.netlify/functions/generate-quiz"
+  status = 200
