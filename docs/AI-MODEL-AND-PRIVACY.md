@@ -17,7 +17,7 @@ For each answer, BKT first applies Bayes' rule to estimate mastery after observi
 
 `P(next mastery) = P(mastery after answer) + (1 - P(mastery after answer)) * P(learn)`
 
-Each topic is classified as **Needs practice** (<0.60), **Developing** (0.60–<0.80), or **Strong** (≥0.80). Topics classified as Needs practice are placed in the study plan, from lowest estimate upward. The same topic's evidence is processed in assessment-history order. The model is implemented locally in `mastery-model.js`; the interface and history integration are in `ai-learning.js`.
+Each topic is classified as **Needs practice** (<0.60), **Developing** (0.60–<0.80), or **Strong** (≥0.80). The study plan schedules every topic below 0.60 from lowest estimate upward, with one 30-minute session per topic, followed by a cumulative review and retest. If no topic is below 0.60, it schedules review for the three lowest estimates instead. A retest updates the plan from the expanded assessment history. The same topic's evidence is processed in assessment-history order. The model is implemented locally in `mastery-model.js`; the interface and history integration are in `ai-learning.js`.
 
 The selected input is structured numeric/boolean quiz history. Teachable Machine's image/audio/pose model workflow is not used because it does not directly consume these tabular quiz records. The project does not claim to use a Teachable Machine model.
 
@@ -38,11 +38,11 @@ Generated content can still be incorrect or misleading; source matching is not a
 ## Data and architecture
 
 - `index.html` contains the static prototype, assessment questions, and page structure.
-- `mastery-model.js` contains the pure BKT update and estimator.
+- `mastery-model.js` contains the pure BKT update, estimator, and priority-based study schedule.
 - `ai-learning.js` connects model output to results, the dashboard, and topic-specific practice steps and learning resources.
 - `notes-quiz.js` reads supported files, obtains consent, displays the generated quiz for review, and adds approved custom quizzes to assessment history.
 - `netlify/functions/generate-quiz.mjs` calls Gemini using the server-side `GEMINI_API_KEY`; `netlify.toml` maps the API route to the function.
-- `tests/mastery-model.test.js` checks the prior, direction of updates, repeated evidence, and invalid evidence handling.
+- `tests/mastery-model.test.js` checks the prior, direction of updates, repeated evidence, invalid evidence handling, and study-schedule ordering.
 - `tests/generate-quiz.test.js` tests consent, input limits, missing server configuration, response validation, and server-only key use with a mocked Gemini response.
 - Built-in questions are static. Notes-based quizzes are generated on demand; the team should verify question provenance and cite any material not created by its members.
 - The nickname, assessment history, approved generated questions, and short source excerpts are stored in browser local storage. The original notes file is not saved. Quiz-generation text is sent to the Netlify Function and Google Gemini only after consent; assessment answers and BKT history are not sent to that service.

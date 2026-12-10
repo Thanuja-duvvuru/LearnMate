@@ -322,29 +322,41 @@ function renderPlan() {
 
   const latest = history[history.length - 1];
   const domainLabel = domains[latest.domain]?.label || latest.domain;
-  const focusTopics = getFocusTopics(latest.domain);
-  if (!focusTopics.length) {
-    const estimates = domains[latest.domain].questions.map(([topic]) =>
-      estimateMastery(latest.domain, topic),
-    );
-    const average = estimates.reduce((sum, value) => sum + value, 0) / estimates.length;
-    const overallStyle = getPerformanceStyle(average);
-    $("planContent").innerHTML = `<div class="panel"><span class="eyebrow">BAYESIAN KNOWLEDGE TRACING</span><h3>${overallStyle.label} overall · ${Math.round(average * 100)}% estimated mastery</h3><p class="muted">No topics are currently classified as Needs practice in ${escapeHtml(domainLabel)}. Retest later to update your performance profile.</p><button class="btn primary" onclick="startAssessment('${latest.domain}')">Retest ${escapeHtml(domainLabel)}</button></div>`;
+  const domainQuestions = domains[latest.domain]?.questions || [];
+  const topicMasteries = [
+    ...new Set(domainQuestions.map(([topic]) => topic)),
+  ].map((topic) => ({
+    topic,
+    mastery: estimateMastery(latest.domain, topic),
+    attempts: getTopicEvidence(latest.domain, topic).length,
+  }));
+  const schedule = LearnMateMasteryModel.createStudySchedule(topicMasteries);
+  if (!schedule.sessions.length) {
+    $("planContent").innerHTML =
+      '<div class="panel"><h3>A study plan is not available yet</h3><p class="muted">Retake an assessment to collect topic-level results and build your plan.</p><button class="btn primary" onclick="startAssessment(\'' +
+      escapeHtml(latest.domain) +
+      "')\">Retake assessment</button></div>";
     return;
   }
 
-  const cards = focusTopics
-    .map(({ topic, mastery, attempts }, index) => {
+  const cards = schedule.topicSessions
+    .map(({ day, topic, mastery }, index) => {
       const resource = getLearningResource(latest.domain, topic);
       const style = getPerformanceStyle(mastery);
+      const attempts = topicMasteries.find(
+        (entry) => entry.topic === topic,
+      ).attempts;
+      const sessionLabel =
+        schedule.mode === "focus" ? `PRIORITY ${index + 1}` : "REVIEW";
       return `
         <div class="card plan-item">
-          <div class="feature-icon">${index + 1}</div>
+          <div class="feature-icon">${day}</div>
           <div style="flex:1">
-            <span class="tag weak">PRIORITY ${index + 1}</span>
+            <span class="tag ${schedule.mode === "focus" ? "weak" : "average"}">DAY ${day} · ${sessionLabel}</span>
             <span class="tag ${style.className}">${style.label}</span>
             <h3>${escapeHtml(topic)}</h3>
             <p class="muted">${escapeHtml(resource.activity)}</p>
+            <p class="small"><b>30-minute session:</b> Spend 15 minutes reviewing the resource and 15 minutes completing the practice activity.</p>
             <p class="small"><b>Why this topic?</b> Estimated mastery is ${Math.round(mastery * 100)}% from ${attempts} ${attempts === 1 ? "attempt" : "attempts"}.</p>
             ${
               resource.url
@@ -355,17 +367,39 @@ function renderPlan() {
         </div>`;
     })
     .join("");
+  const reviewDay = schedule.topicSessions.length + 1;
+  const retestDay = reviewDay + 1;
+  const scheduledTopicNames = schedule.reviewTopics
+    .map((topic) => escapeHtml(topic))
+    .join(", ");
+  const focusDescription =
+    schedule.mode === "focus"
+      ? `${schedule.topicSessions.length} topics need practice. Work through one 30-minute session each day, starting with the lowest mastery estimate.`
+      : "No topics are currently below the practice threshold. Review the three lowest mastery estimates to keep them fresh.";
 
   $("planContent").innerHTML = `
     <div class="panel" style="margin-bottom:17px">
-      <div class="qtop"><div><b>${escapeHtml(domainLabel)} improvement plan</b><p class="muted small">Priorities adapt to your answer history · latest assessment ${escapeHtml(latest.date)}</p></div><span class="tag weak">${focusTopics.length} focus topics</span></div>
-      <div class="notice"><b>Bayesian Knowledge Tracing</b> updates each topic's approximate mastery probability after every answer. Topics with estimates below 60% are listed first; your responses stay in this browser. Treat this experimental estimate as a study aid, not a validated grade.</div>
+      <div class="qtop"><div><b>${escapeHtml(domainLabel)} daily study plan</b><p class="muted small">30 minutes a day · generated from your latest assessment on ${escapeHtml(latest.date)}</p></div><span class="tag ${schedule.mode === "focus" ? "weak" : "average"}">${schedule.topicSessions.length} ${schedule.mode === "focus" ? "focus" : "review"} topics</span></div>
+      <div class="notice">${escapeHtml(focusDescription)} Bayesian Knowledge Tracing orders topics using approximate mastery estimates from your answer history. Session times are suggestions; adjust them to fit your availability. Your responses stay in this browser; treat these experimental estimates as a study aid, not a validated grade.</div>
     </div>
     <div class="plan-list">${cards}</div>
-    <div class="panel" style="margin-top:17px">
-      <h3>Ready to measure your progress?</h3>
-      <p class="muted">Practice the priority topics, then retake the assessment. Correct answers will raise the model's mastery estimate over time.</p>
-      <button class="btn primary" onclick="startAssessment('${latest.domain}')">Retake assessment →</button>
+    <div class="card plan-item" style="margin-top:17px">
+      <div class="feature-icon">${reviewDay}</div>
+      <div style="flex:1">
+        <span class="tag average">DAY ${reviewDay} · REVIEW</span>
+        <h3>Recall and practise your topics</h3>
+        <p class="muted">Spend 15 minutes recalling the key ideas without notes, then use 15 minutes to solve a mixed practice question for each topic.</p>
+        <p class="small"><b>Topics:</b> ${scheduledTopicNames}</p>
+      </div>
+    </div>
+    <div class="card plan-item" style="margin-top:13px">
+      <div class="feature-icon">${retestDay}</div>
+      <div style="flex:1">
+        <span class="tag strong">DAY ${retestDay} · RETEST</span>
+        <h3>Check your progress</h3>
+        <p class="muted">Retake the ${escapeHtml(domainLabel)} assessment without notes. Your new answers will update the topic priorities in this plan.</p>
+        <button class="btn primary" onclick="startAssessment('${latest.domain}')">Retake assessment →</button>
+      </div>
     </div>`;
 }
 
@@ -407,7 +441,7 @@ function describeAIModel() {
         </div>
         <div class="preview-step">
           <span class="stepnum">3</span>
-          <div><b>Get a focused next step</b><p>Review resources for topics that need more practice.</p></div>
+          <div><b>Get a focused next step</b><p>Follow daily study sessions for your lowest-mastery topics.</p></div>
         </div>
       </div>`;
   }

@@ -43,11 +43,69 @@
     return "Strong";
   }
 
+  function createStudySchedule(topicMasteries) {
+    if (
+      !Array.isArray(topicMasteries) ||
+      topicMasteries.some(
+        (entry) =>
+          !entry ||
+          typeof entry.topic !== "string" ||
+          !Number.isFinite(entry.mastery),
+      )
+    ) {
+      throw new TypeError("Study schedule requires topic mastery estimates.");
+    }
+
+    const rankedTopics = [...topicMasteries].sort(
+      (left, right) => left.mastery - right.mastery,
+    );
+    const focusTopics = rankedTopics.filter(
+      ({ mastery }) => mastery < thresholds.practice,
+    );
+    const selectedTopics = focusTopics.length
+      ? focusTopics
+      : rankedTopics.slice(0, 3);
+    const mode = focusTopics.length
+      ? "focus"
+      : rankedTopics.length
+        ? "maintenance"
+        : "empty";
+    const topicSessions = selectedTopics.map(({ topic, mastery }, index) => ({
+      day: index + 1,
+      kind: mode,
+      topic,
+      mastery,
+      minutes: 30,
+    }));
+    const reviewTopics = selectedTopics.map(({ topic }) => topic);
+    const sessions = [...topicSessions];
+
+    if (selectedTopics.length) {
+      sessions.push(
+        {
+          day: sessions.length + 1,
+          kind: "review",
+          topics: reviewTopics,
+          minutes: 30,
+        },
+        {
+          day: sessions.length + 2,
+          kind: "retest",
+          topics: reviewTopics,
+          minutes: 30,
+        },
+      );
+    }
+
+    return { mode, topicSessions, reviewTopics, sessions };
+  }
+
   return Object.freeze({
     parameters,
     thresholds,
     updateMastery,
     estimateMastery,
     classifyPerformance,
+    createStudySchedule,
   });
 });

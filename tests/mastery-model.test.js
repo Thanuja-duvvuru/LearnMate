@@ -33,3 +33,55 @@ test("classifies mastery at the stated performance-band boundaries", () => {
 test("ignores values that are not recorded answer evidence", () => {
   assert.equal(model.estimateMastery([null, "correct", true]), model.estimateMastery([true]));
 });
+
+test("schedules weakest topics first, followed by review and a retest", () => {
+  const plan = model.createStudySchedule([
+    { topic: "Arrays", mastery: 0.7 },
+    { topic: "Pointers", mastery: 0.3 },
+    { topic: "Loops", mastery: 0.5 },
+  ]);
+
+  assert.equal(plan.mode, "focus");
+  assert.deepEqual(
+    plan.topicSessions.map(({ topic }) => topic),
+    ["Pointers", "Loops"],
+  );
+  assert.deepEqual(
+    plan.sessions.map(({ kind }) => kind),
+    ["focus", "focus", "review", "retest"],
+  );
+  assert.ok(plan.sessions.every(({ minutes }) => minutes === 30));
+});
+
+test("uses the three least-mastered topics for maintenance when none need practice", () => {
+  const plan = model.createStudySchedule([
+    { topic: "Arrays", mastery: 0.82 },
+    { topic: "Pointers", mastery: 0.75 },
+    { topic: "Loops", mastery: 0.68 },
+    { topic: "Functions", mastery: 0.9 },
+  ]);
+
+  assert.equal(plan.mode, "maintenance");
+  assert.deepEqual(
+    plan.topicSessions.map(({ topic }) => topic),
+    ["Loops", "Pointers", "Arrays"],
+  );
+  assert.equal(plan.sessions.at(-2).kind, "review");
+  assert.equal(plan.sessions.at(-1).kind, "retest");
+});
+
+test("returns no sessions when there are no topic estimates", () => {
+  assert.deepEqual(model.createStudySchedule([]), {
+    mode: "empty",
+    topicSessions: [],
+    reviewTopics: [],
+    sessions: [],
+  });
+});
+
+test("rejects malformed topic estimates", () => {
+  assert.throws(
+    () => model.createStudySchedule([{ topic: "Arrays", mastery: "low" }]),
+    TypeError,
+  );
+});
